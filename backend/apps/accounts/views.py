@@ -8,6 +8,7 @@ from .models import AccountProfile
 from .serializers import (
     AccountProfileSerializer,
     OwnerAdminCreateSerializer,
+    SupportCreateSerializer,
 )
 
 
@@ -39,7 +40,7 @@ class IsOwnerProfile(BasePermission):
     message = "Only the Owner can manage administrator accounts."
 
     def has_permission(self, request, view):
-        user = request.user
+        user = request.user 
 
         if not user or not user.is_authenticated:
             return False
@@ -88,3 +89,29 @@ class OwnerAdminListView(APIView):
         serializer = AccountProfileSerializer(admins, many=True)
 
         return Response(serializer.data)
+
+
+class AdminSupportCreateView(APIView):
+    permission_classes = [IsAuthenticated, IsAdminProfile]
+
+    def post(self, request):
+        serializer = SupportCreateSerializer(data=request.data)
+
+        if serializer.is_valid():
+            user = serializer.save()
+
+            return Response(
+                {
+                    "message": "Support account created successfully.",
+                    "id": str(user.pk),
+                    "username": user.username,
+                    "email": user.email,
+                    "role": "SUPPORT",
+                },
+                status=status.HTTP_201_CREATED,
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST,
+        )

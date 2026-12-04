@@ -12,7 +12,7 @@ from .auth_views import (
 )
 from apps.customers.views import customer_register
 
-from .views import AccountProfileViewSet, OwnerAdminCreateView,OwnerAdminListView
+from .views import AccountProfileViewSet, OwnerAdminCreateView,OwnerAdminListView,AdminSupportCreateView
 
 
 router = DefaultRouter()
@@ -45,6 +45,19 @@ urlpatterns = [
     OwnerAdminListView.as_view(),
     name="owner-admin-list",
 ),
+    
+    
+    
+    
+    path(
+    "admin/support/create/",
+    AdminSupportCreateView.as_view(),
+    name="admin-create-support",
+),
+    
+    
+    
+    
 ]
 
 urlpatterns += router.urls
